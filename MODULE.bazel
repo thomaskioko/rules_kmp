@@ -10,6 +10,24 @@ bazel_dep(name = "apple_support", version = "2.10.1")
 bazel_dep(name = "rules_swift", version = "4.2.1")
 
 kotlin = use_extension("//kotlin:extensions.bzl", "kotlin")
+
+# A dev dependency, so the release below applies to the tests of this repository only, and not when
+# another module depends on rules_kmp.
+kotlin_release = use_extension("//kotlin:extensions.bzl", "kotlin", dev_dependency = True)
+kotlin_release.release(
+    version = "2.5.0",
+    compiler_sha256 = "eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27",
+    linux_x86_64_sha256 = "1f45603592211f0bd5c23d31f9846625de4bc16a68c7c50011e2e1a82782c253",
+    macos_aarch64_sha256 = "70c5e9fd067b3f687ab9f176842b353972cbd675945cf2ed4a1f298c21112d19",
+    source_sha256 = {
+        "kotlin-native/backend.native/compiler/ir/backend.native/src/org/jetbrains/kotlin/backend/konan/lower/CacheInfoBuilder.kt": "be38ad65ba00dac0eaca10dc417da84713d584e3f47aca3c32136491ad17704c",
+        "kotlin-native/backend.native/compiler/ir/backend.native/src/org/jetbrains/kotlin/backend/konan/serialization/CacheSerializationSupport.kt": "9a8b0e8e36f67b93156adab2e6bacc586761a0e141b3f69281193a0c89879fe9",
+        "native/utils/src/org/jetbrains/kotlin/konan/target/Apple.kt": "bb92a130baca891f43348625738e49891e752f36aacf805010e3308d4402693d",
+        "native/utils/src/org/jetbrains/kotlin/konan/target/HostManager.kt": "5c70bf62fa03b3cb1428acc6810e27cba082b6f1f792ed05105095499e88d6b7",
+        "native/utils/src/org/jetbrains/kotlin/konan/target/Platform.kt": "d7be35a14d6b394637f182d62d6b9b375589875116c9d4411996acf4714a5559",
+    },
+)
+
 use_repo(
     kotlin,
     "kotlin_compiler",

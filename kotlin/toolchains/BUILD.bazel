@@ -1,7 +1,7 @@
 load("@kmp_maven_libs//:defs.bzl", "ANDROID_STDLIB", "JVM_STDLIB", "JVM_VERSION", "KSP")
 load("@rules_java//java:java_import.bzl", "java_import")
 load("//kotlin:defs.bzl", "kmp_jvm_library", "kotlin_toolchain")
-load("//kotlin:version.bzl", "KOTLIN_VERSION")
+load("@kotlin_compiler//:version.bzl", "KOTLIN_VERSION")
 
 package(default_visibility = ["//visibility:public"])
 

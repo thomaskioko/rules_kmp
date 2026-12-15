@@ -1,0 +1,13 @@
+load(":toolchain_version_test.bzl", "toolchain_version_test")
+
+toolchain_version_test(
+    name = "jvm_toolchain_version_test",
+    expected_version = "2.5.0",
+    target_under_test = "//kotlin/toolchains:toolchain_jvm",
+)
+
+toolchain_version_test(
+    name = "native_toolchain_version_test",
+    expected_version = "2.5.0",
+    target_under_test = "//kotlin/toolchains:toolchain_native",
+)

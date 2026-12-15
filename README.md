@@ -31,8 +31,27 @@ where they build every module, but they have seen little use outside it. Expect 
 
 ## Kotlin version
 
-Each release supports exactly one Kotlin version: currently 2.4.21 (`KOTLIN_VERSION` in
-`kotlin/version.bzl`).
+Each build uses exactly one Kotlin version. The root module sets it, with the checksums of the
+files it downloads, in a `kotlin.release` tag:
+
+```starlark
+kotlin = use_extension("@rules_kmp//kotlin:extensions.bzl", "kotlin")
+kotlin.release(
+    version = "2.5.0",
+    compiler_sha256 = "...",
+    macos_aarch64_sha256 = "...",
+    linux_x86_64_sha256 = "...",
+    source_sha256 = {"native/utils/src/org/jetbrains/kotlin/konan/target/Apple.kt": "..."},
+)
+```
+
+`source_sha256` has the checksum of each Kotlin source file that rules_kmp patches, five files
+listed in `kotlin/extensions.bzl`; the extension fails and names the files that are missing or
+unknown. Only the root module may set the tag, and only once.
+Without it the build uses 2.5.0 (`KOTLIN_VERSION` in `kotlin/version.bzl`) and its checksums.
+
+The LLVM, libffi and Linux arm64 values stay in rules_kmp. A Kotlin release that needs other ones,
+or other patches, needs a commit here.
 
 ## Requirements
 
