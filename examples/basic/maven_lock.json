@@ -5,25 +5,25 @@
    "sha256": "b509448ac506d607319f182537f0b35d71007582ec741832a1f111e5b5b70b38",
    "url": "https://repo1.maven.org/maven2/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar"
   },
-  "org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable:2.4.21:kotlin-serialization-compiler-plugin-embeddable-2.4.21.jar": {
-   "file": "kotlin-serialization-compiler-plugin-embeddable-2.4.21.jar",
-   "sha256": "63b381018a7d45221795d18301150fb80a1d00f30aae7be0550ab86f9ddd0ce8",
-   "url": "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-serialization-compiler-plugin-embeddable/2.4.21/kotlin-serialization-compiler-plugin-embeddable-2.4.21.jar"
+  "org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable:2.5.0:kotlin-serialization-compiler-plugin-embeddable-2.5.0.jar": {
+   "file": "kotlin-serialization-compiler-plugin-embeddable-2.5.0.jar",
+   "sha256": "93b865bf4a2f4c33693a50eed3e5bdcae62adfdde6c7e39aa40624ce23340695",
+   "url": "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-serialization-compiler-plugin-embeddable/2.5.0/kotlin-serialization-compiler-plugin-embeddable-2.5.0.jar"
   },
-  "org.jetbrains.kotlin:kotlin-stdlib:2.4.21:kotlin-stdlib-2.4.21.jar": {
-   "file": "kotlin-stdlib-2.4.21.jar",
-   "sha256": "bd8250210584cb659847dce9cda660f8e9906e5def7fbebcea93dc6dcb6a88a3",
-   "url": "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.4.21/kotlin-stdlib-2.4.21.jar"
+  "org.jetbrains.kotlin:kotlin-stdlib:2.5.0:kotlin-stdlib-2.5.0.jar": {
+   "file": "kotlin-stdlib-2.5.0.jar",
+   "sha256": "6163cdd7e635d01bf9f0329f9b4e7f67bb46454497c235e82d129fee470183a7",
+   "url": "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.5.0/kotlin-stdlib-2.5.0.jar"
   },
-  "org.jetbrains.kotlin:kotlin-test-junit5:2.4.21:kotlin-test-junit5-2.4.21.jar": {
-   "file": "kotlin-test-junit5-2.4.21.jar",
-   "sha256": "488e12c6e5ce2ed9dacdebc5ab2582b938781e753eec6867b0e65f4e9d7d200d",
-   "url": "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-test-junit5/2.4.21/kotlin-test-junit5-2.4.21.jar"
+  "org.jetbrains.kotlin:kotlin-test-junit5:2.5.0:kotlin-test-junit5-2.5.0.jar": {
+   "file": "kotlin-test-junit5-2.5.0.jar",
+   "sha256": "f2ba8822909b4a036e402aecb81da9f900cca9b5da747d99e29220d4fbacc5d7",
+   "url": "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-test-junit5/2.5.0/kotlin-test-junit5-2.5.0.jar"
   },
-  "org.jetbrains.kotlin:kotlin-test:2.4.21:kotlin-test-2.4.21.jar": {
-   "file": "kotlin-test-2.4.21.jar",
-   "sha256": "4b43f419bf41a9ede07094652db97b5034984a8cdc642f3c5b2bfd4767f6e365",
-   "url": "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-test/2.4.21/kotlin-test-2.4.21.jar"
+  "org.jetbrains.kotlin:kotlin-test:2.5.0:kotlin-test-2.5.0.jar": {
+   "file": "kotlin-test-2.5.0.jar",
+   "sha256": "6d174b485a4077f5f913fbd4d2ec5ac4db24dfc59cf9c79f4f063736c31bb569",
+   "url": "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-test/2.5.0/kotlin-test-2.5.0.jar"
   },
   "org.jetbrains.kotlinx:atomicfu-iosarm64:0.32.1:atomicfu-iosArm64Cinterop-interopMain-0.32.1.klib": {
    "file": "atomicfu-iosArm64Cinterop-interopMain-0.32.1.klib",
@@ -171,7 +171,7 @@
    "url": "https://repo1.maven.org/maven2/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar"
   }
  },
- "inputs_sha256": "10b77ad81e3b5b2fbc9acbd1ad2771301bd0f45cbd0100b3a6041e9bc6690833",
+ "inputs_sha256": "7cfbde232cd1c2e87ea1f76fd2b3b5d00c48f4c7760e9cd43c7fe255f9a439a8",
  "platforms": {
   "android": {
    "org.jetbrains.kotlin:kotlin-stdlib": {
@@ -179,20 +179,20 @@
      "org.jetbrains:annotations"
     ],
     "files": [
-     "org.jetbrains.kotlin:kotlin-stdlib:2.4.21:kotlin-stdlib-2.4.21.jar"
+     "org.jetbrains.kotlin:kotlin-stdlib:2.5.0:kotlin-stdlib-2.5.0.jar"
     ],
     "runtime_deps": [],
-    "version": "2.4.21"
+    "version": "2.5.0"
    },
    "org.jetbrains.kotlin:kotlin-test": {
     "deps": [
      "org.jetbrains.kotlin:kotlin-stdlib"
     ],
     "files": [
-     "org.jetbrains.kotlin:kotlin-test:2.4.21:kotlin-test-2.4.21.jar"
+     "org.jetbrains.kotlin:kotlin-test:2.5.0:kotlin-test-2.5.0.jar"
     ],
     "runtime_deps": [],
-    "version": "2.4.21"
+    "version": "2.5.0"
    },
    "org.jetbrains.kotlinx:kotlinx-coroutines-bom": {
     "deps": [],
@@ -300,13 +300,13 @@
     "deps": [],
     "files": [],
     "runtime_deps": [],
-    "version": "2.4.21"
+    "version": "2.5.0"
    },
    "org.jetbrains.kotlin:kotlin-test": {
     "deps": [],
     "files": [],
     "runtime_deps": [],
-    "version": "2.4.21"
+    "version": "2.5.0"
    },
    "org.jetbrains.kotlinx:atomicfu": {
     "deps": [
@@ -409,13 +409,13 @@
     "deps": [],
     "files": [],
     "runtime_deps": [],
-    "version": "2.4.21"
+    "version": "2.5.0"
    },
    "org.jetbrains.kotlin:kotlin-test": {
     "deps": [],
     "files": [],
     "runtime_deps": [],
-    "version": "2.4.21"
+    "version": "2.5.0"
    },
    "org.jetbrains.kotlinx:atomicfu": {
     "deps": [
@@ -527,20 +527,20 @@
      "org.jetbrains:annotations"
     ],
     "files": [
-     "org.jetbrains.kotlin:kotlin-stdlib:2.4.21:kotlin-stdlib-2.4.21.jar"
+     "org.jetbrains.kotlin:kotlin-stdlib:2.5.0:kotlin-stdlib-2.5.0.jar"
     ],
     "runtime_deps": [],
-    "version": "2.4.21"
+    "version": "2.5.0"
    },
    "org.jetbrains.kotlin:kotlin-test": {
     "deps": [
      "org.jetbrains.kotlin:kotlin-stdlib"
     ],
     "files": [
-     "org.jetbrains.kotlin:kotlin-test:2.4.21:kotlin-test-2.4.21.jar"
+     "org.jetbrains.kotlin:kotlin-test:2.5.0:kotlin-test-2.5.0.jar"
     ],
     "runtime_deps": [],
-    "version": "2.4.21"
+    "version": "2.5.0"
    },
    "org.jetbrains.kotlin:kotlin-test-junit5": {
     "deps": [
@@ -548,13 +548,13 @@
      "org.junit.jupiter:junit-jupiter-api"
     ],
     "files": [
-     "org.jetbrains.kotlin:kotlin-test-junit5:2.4.21:kotlin-test-junit5-2.4.21.jar"
+     "org.jetbrains.kotlin:kotlin-test-junit5:2.5.0:kotlin-test-junit5-2.5.0.jar"
     ],
     "runtime_deps": [
      "org.junit.jupiter:junit-jupiter-engine",
      "org.junit.platform:junit-platform-launcher"
     ],
-    "version": "2.4.21"
+    "version": "2.5.0"
    },
    "org.jetbrains.kotlinx:kotlinx-coroutines-bom": {
     "deps": [],
@@ -738,13 +738,13 @@
     "deps": [],
     "files": [],
     "runtime_deps": [],
-    "version": "2.4.21"
+    "version": "2.5.0"
    },
    "org.jetbrains.kotlin:kotlin-test": {
     "deps": [],
     "files": [],
     "runtime_deps": [],
-    "version": "2.4.21"
+    "version": "2.5.0"
    },
    "org.jetbrains.kotlinx:atomicfu": {
     "deps": [
@@ -846,10 +846,10 @@
    "org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable": {
     "deps": [],
     "files": [
-     "org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable:2.4.21:kotlin-serialization-compiler-plugin-embeddable-2.4.21.jar"
+     "org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable:2.5.0:kotlin-serialization-compiler-plugin-embeddable-2.5.0.jar"
     ],
     "runtime_deps": [],
-    "version": "2.4.21"
+    "version": "2.5.0"
    }
   }
  },

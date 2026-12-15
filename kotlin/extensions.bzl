@@ -1,6 +1,6 @@
 """The kotlin module extension: the pinned Kotlin compilers that rules_kmp's toolchains use."""
 
-load("//kotlin:version.bzl", "KOTLIN_VERSION")
+load("//kotlin/private:release.bzl", "APPLE_TARGETS_SOURCES", "CACHE_CLASS_FIELDS_SOURCES", "select_release")
 load("//repositories:kotlin.bzl", "kotlin_compiler_repository", "kotlin_native_repository", "kotlin_patched_sources_repository")
 
 def _disabled_repository_impl(rctx):
@@ -11,22 +11,30 @@ _disabled_repository = repository_rule(
     attrs = {"message": attr.string(mandatory = True)},
 )
 
+def _sources(release, paths):
+    return {path: release.source_sha256[path] for path in paths}
+
 def _kotlin_impl(module_ctx):
+    selection = select_release(module_ctx.modules)
+    if selection.error:
+        fail(selection.error)
+    release = selection.release
+    version = release.version
     kotlin_compiler_repository(
         name = "kotlin_compiler",
-        urls = ["https://github.com/JetBrains/kotlin/releases/download/v{v}/kotlin-compiler-{v}.zip".format(v = KOTLIN_VERSION)],
-        sha256 = "7cc140e76daf416a0424a5557f99afd7ca89ebd463ea1101261e3e01c33e75cd",
-        version = KOTLIN_VERSION,
+        urls = ["https://github.com/JetBrains/kotlin/releases/download/v{v}/kotlin-compiler-{v}.zip".format(v = version)],
+        sha256 = release.compiler_sha256,
+        version = version,
     )
     kotlin_native_repository(
         name = "kotlin_native_macos_aarch64",
-        version = KOTLIN_VERSION,
+        version = version,
         dist_urls = [
-            "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-native-prebuilt/{v}/kotlin-native-prebuilt-{v}-macos-aarch64.tar.gz".format(v = KOTLIN_VERSION),
-            "https://github.com/JetBrains/kotlin/releases/download/v{v}/kotlin-native-prebuilt-macos-aarch64-{v}.tar.gz".format(v = KOTLIN_VERSION),
+            "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-native-prebuilt/{v}/kotlin-native-prebuilt-{v}-macos-aarch64.tar.gz".format(v = version),
+            "https://github.com/JetBrains/kotlin/releases/download/v{v}/kotlin-native-prebuilt-macos-aarch64-{v}.tar.gz".format(v = version),
         ],
-        dist_sha256 = "bf4edb526d91e17d0862102f69250525d788e79011f86c2c64362749adf260ae",
-        dist_strip_prefix = "kotlin-native-prebuilt-macos-aarch64-{v}".format(v = KOTLIN_VERSION),
+        dist_sha256 = release.macos_aarch64_sha256,
+        dist_strip_prefix = "kotlin-native-prebuilt-macos-aarch64-{v}".format(v = version),
         # The compiler fetches these into ~/.konan on first use. They are listed in
         # konan/konan.properties of the distribution (llvm.macos_arm64.user, libffiDir.macos_arm64).
         dependencies = {
@@ -46,13 +54,13 @@ def _kotlin_impl(module_ctx):
     # cinterop and linking need Xcode and stay on macOS.
     kotlin_native_repository(
         name = "kotlin_native_linux_x86_64",
-        version = KOTLIN_VERSION,
+        version = version,
         dist_urls = [
-            "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-native-prebuilt/{v}/kotlin-native-prebuilt-{v}-linux-x86_64.tar.gz".format(v = KOTLIN_VERSION),
-            "https://github.com/JetBrains/kotlin/releases/download/v{v}/kotlin-native-prebuilt-linux-x86_64-{v}.tar.gz".format(v = KOTLIN_VERSION),
+            "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-native-prebuilt/{v}/kotlin-native-prebuilt-{v}-linux-x86_64.tar.gz".format(v = version),
+            "https://github.com/JetBrains/kotlin/releases/download/v{v}/kotlin-native-prebuilt-linux-x86_64-{v}.tar.gz".format(v = version),
         ],
-        dist_sha256 = "4935d8c8da90a2d2a8ff51da7d2c264c0d6026e1d35a8f169e218d9209965678",
-        dist_strip_prefix = "kotlin-native-prebuilt-linux-x86_64-{v}".format(v = KOTLIN_VERSION),
+        dist_sha256 = release.linux_x86_64_sha256,
+        dist_strip_prefix = "kotlin-native-prebuilt-linux-x86_64-{v}".format(v = version),
         # konan/konan.properties: llvm.linux_x64.user, libffiDir.linux_x64.
         dependencies = {
             "llvm-21-x86_64-linux-essentials-116": [
@@ -65,24 +73,25 @@ def _kotlin_impl(module_ctx):
             ],
         },
         apple_dist_urls = [
-            "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-native-prebuilt/{v}/kotlin-native-prebuilt-{v}-macos-aarch64.tar.gz".format(v = KOTLIN_VERSION),
-            "https://github.com/JetBrains/kotlin/releases/download/v{v}/kotlin-native-prebuilt-macos-aarch64-{v}.tar.gz".format(v = KOTLIN_VERSION),
+            "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-native-prebuilt/{v}/kotlin-native-prebuilt-{v}-macos-aarch64.tar.gz".format(v = version),
+            "https://github.com/JetBrains/kotlin/releases/download/v{v}/kotlin-native-prebuilt-macos-aarch64-{v}.tar.gz".format(v = version),
         ],
-        apple_dist_sha256 = "bf4edb526d91e17d0862102f69250525d788e79011f86c2c64362749adf260ae",
-        apple_dist_strip_prefix = "kotlin-native-prebuilt-macos-aarch64-{v}".format(v = KOTLIN_VERSION),
+        apple_dist_sha256 = release.macos_aarch64_sha256,
+        apple_dist_strip_prefix = "kotlin-native-prebuilt-macos-aarch64-{v}".format(v = version),
         apple_toolchain_llvm = "llvm-21-x86_64-linux-essentials-116",
     )
 
     # JetBrains publishes no Linux arm64 distribution. This one is built from the same release tag,
-    # with JetBrains' standard library; a Kotlin bump needs a new release of it.
+    # with JetBrains' standard library. The checksums below are those of its 2.4.21 build, the only
+    # one that exists; LINUX_ARM64_VERSIONS lists the versions that have one.
     if any([mod.tags.linux_arm64 for mod in module_ctx.modules]):
-        arm64_release = "https://github.com/voize-gmbh/kotlin/releases/download/v{v}-linux-arm64/".format(v = KOTLIN_VERSION)
+        arm64_release = "https://github.com/voize-gmbh/kotlin/releases/download/v{v}-linux-arm64/".format(v = version)
         kotlin_native_repository(
             name = "kotlin_native_linux_aarch64",
-            version = KOTLIN_VERSION,
-            dist_urls = [arm64_release + "kotlin-native-prebuilt-linux-aarch64-{v}.tar.gz".format(v = KOTLIN_VERSION)],
+            version = version,
+            dist_urls = [arm64_release + "kotlin-native-prebuilt-linux-aarch64-{v}.tar.gz".format(v = version)],
             dist_sha256 = "e7dfc692c1e0b1d0ad9ada67031a67b0544974ba77220445c21efc7949281ea3",
-            dist_strip_prefix = "kotlin-native-prebuilt-linux-aarch64-{v}".format(v = KOTLIN_VERSION),
+            dist_strip_prefix = "kotlin-native-prebuilt-linux-aarch64-{v}".format(v = version),
             # JetBrains hosts no LLVM or libffi for this host either; they come with the release.
             dependencies = {
                 "llvm-21-aarch64-linux-essentials-1": [
@@ -95,11 +104,11 @@ def _kotlin_impl(module_ctx):
                 ],
             },
             apple_dist_urls = [
-                "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-native-prebuilt/{v}/kotlin-native-prebuilt-{v}-macos-aarch64.tar.gz".format(v = KOTLIN_VERSION),
-                "https://github.com/JetBrains/kotlin/releases/download/v{v}/kotlin-native-prebuilt-macos-aarch64-{v}.tar.gz".format(v = KOTLIN_VERSION),
+                "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-native-prebuilt/{v}/kotlin-native-prebuilt-{v}-macos-aarch64.tar.gz".format(v = version),
+                "https://github.com/JetBrains/kotlin/releases/download/v{v}/kotlin-native-prebuilt-macos-aarch64-{v}.tar.gz".format(v = version),
             ],
-            apple_dist_sha256 = "bf4edb526d91e17d0862102f69250525d788e79011f86c2c64362749adf260ae",
-            apple_dist_strip_prefix = "kotlin-native-prebuilt-macos-aarch64-{v}".format(v = KOTLIN_VERSION),
+            apple_dist_sha256 = release.macos_aarch64_sha256,
+            apple_dist_strip_prefix = "kotlin-native-prebuilt-macos-aarch64-{v}".format(v = version),
             apple_toolchain_llvm = "llvm-21-aarch64-linux-essentials-1",
         )
     else:
@@ -112,24 +121,16 @@ def _kotlin_impl(module_ctx):
     # when told where an Apple toolchain is. Its classes go ahead of the compiler jar.
     kotlin_patched_sources_repository(
         name = "kotlin_native_apple_targets_patch",
-        version = KOTLIN_VERSION,
-        files = {
-            "native/utils/src/org/jetbrains/kotlin/konan/target/Apple.kt": "79c1fd6f37c9b83cb9dd643a1a30d262532cfebfd143e474f9d47cd62797ed62",
-            "native/utils/src/org/jetbrains/kotlin/konan/target/HostManager.kt": "acc6c767c189f8989ccf24d5623239e051bc670d01772a048958a42fd96192f2",
-            "native/utils/src/org/jetbrains/kotlin/konan/target/Platform.kt": "d7be35a14d6b394637f182d62d6b9b375589875116c9d4411996acf4714a5559",
-        },
+        version = version,
+        files = _sources(release, APPLE_TARGETS_SOURCES),
         patches = [Label("//repositories/patches:kotlin_native_apple_targets_on_linux.patch")],
     )
 
     # The same classes for the Linux arm64 distribution, whose HostManager also knows that host.
     kotlin_patched_sources_repository(
         name = "kotlin_native_apple_targets_patch_linux_arm64",
-        version = KOTLIN_VERSION,
-        files = {
-            "native/utils/src/org/jetbrains/kotlin/konan/target/Apple.kt": "79c1fd6f37c9b83cb9dd643a1a30d262532cfebfd143e474f9d47cd62797ed62",
-            "native/utils/src/org/jetbrains/kotlin/konan/target/HostManager.kt": "acc6c767c189f8989ccf24d5623239e051bc670d01772a048958a42fd96192f2",
-            "native/utils/src/org/jetbrains/kotlin/konan/target/Platform.kt": "d7be35a14d6b394637f182d62d6b9b375589875116c9d4411996acf4714a5559",
-        },
+        version = version,
+        files = _sources(release, APPLE_TARGETS_SOURCES),
         patches = [
             Label("//repositories/patches:kotlin_native_apple_targets_on_linux.patch"),
             Label("//repositories/patches:kotlin_native_linux_arm64_host.patch"),
@@ -140,11 +141,8 @@ def _kotlin_impl(module_ctx):
     # the compiler jar where caches are built.
     kotlin_patched_sources_repository(
         name = "kotlin_native_cache_class_fields_patch",
-        version = KOTLIN_VERSION,
-        files = {
-            "kotlin-native/backend.native/compiler/ir/backend.native/src/org/jetbrains/kotlin/backend/konan/lower/CacheInfoBuilder.kt": "be38ad65ba00dac0eaca10dc417da84713d584e3f47aca3c32136491ad17704c",
-            "kotlin-native/backend.native/compiler/ir/backend.native/src/org/jetbrains/kotlin/backend/konan/serialization/CacheSerializationSupport.kt": "e5023c04cef92a6aaf5c23ec326631d74d6b265d0837e5ac826672f77d77da21",
-        },
+        version = version,
+        files = _sources(release, CACHE_CLASS_FIELDS_SOURCES),
         patches = [Label("//repositories/patches:kotlin_native_cache_class_fields_once.patch")],
     )
     return module_ctx.extension_metadata(reproducible = True)
@@ -152,6 +150,26 @@ def _kotlin_impl(module_ctx):
 kotlin = module_extension(
     implementation = _kotlin_impl,
     tag_classes = {
+        "release": tag_class(
+            doc = """Sets the Kotlin version, and the sha256 of the files it downloads, from the root module. The root
+module must set it, once, and no other module may.
+
+`compiler_sha256` is the checksum of `kotlin-compiler-<version>.zip`, `macos_aarch64_sha256` and
+`linux_x86_64_sha256` those of the `kotlin-native-prebuilt` archives of that host, and `source_sha256`
+the checksum of each Kotlin source file that rules_kmp patches, by its path in the Kotlin repository.
+The extension fails when `source_sha256` has a path that it does not patch, or lacks one that it does.
+
+LLVM, libffi and the Linux arm64 distribution stay in the extension; a Linux arm64 build exists for
+the versions in `LINUX_ARM64_VERSIONS` of `kotlin/private/release.bzl` only. A Kotlin release that needs other
+Kotlin/Native dependencies, or other patches for the sources above, needs a commit in rules_kmp.""",
+            attrs = {
+                "version": attr.string(mandatory = True, doc = "The Kotlin version, for example 2.5.0."),
+                "compiler_sha256": attr.string(mandatory = True),
+                "macos_aarch64_sha256": attr.string(mandatory = True),
+                "linux_x86_64_sha256": attr.string(mandatory = True),
+                "source_sha256": attr.string_dict(mandatory = True),
+            },
+        ),
         "linux_arm64": tag_class(
             doc = """Fetches a Linux arm64 build of Kotlin/Native (JetBrains publishes none), released on
 github.com/voize-gmbh/kotlin, so that static caches can build on Linux arm64 executors.""",

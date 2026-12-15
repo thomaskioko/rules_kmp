@@ -2,7 +2,7 @@ load("@kmp_maven_libs//:defs.bzl", "JVM_STDLIB")
 load("@rules_java//java:java_import.bzl", "java_import")
 load("@rules_python//python:py_test.bzl", "py_test")
 load("//kotlin:defs.bzl", "kmp_jvm_library", "kmp_ksp", "kmp_publication", "kotlin_toolchain", "maven_repository")
-load("//kotlin:version.bzl", "KOTLIN_VERSION")
+load("@kotlin_compiler//:version.bzl", "KOTLIN_VERSION")
 load(":jvm_target_test.bzl", "ksp_jvm_target_test", "with_jvm_17")
 
 # The default JVM toolchain with jvm_target 17. Not registered: the targets below select it with
