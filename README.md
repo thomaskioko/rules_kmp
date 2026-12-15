@@ -46,7 +46,7 @@ kotlin.release(
 ```
 
 `source_sha256` has the checksum of each Kotlin source file that rules_kmp patches, five files
-listed in `kotlin/extensions.bzl`; the extension fails and names the files that are missing or
+listed in `kotlin/private/release.bzl`; the extension fails and names the files that are missing or
 unknown. Only the root module may set the tag, and only once. The tests of this repository use
 the tag in its own `MODULE.bazel`, a dev dependency, which sets 2.5.0.
 
