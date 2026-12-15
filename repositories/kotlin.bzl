@@ -198,6 +198,10 @@ def _add_apple_targets(rctx):
         output = "apple_dist",
     )
     for t in _NATIVE_TARGETS:
+        if not rctx.path("apple_dist/konan/targets/" + t).exists:
+            continue
+        if rctx.path("dist/konan/targets/" + t).exists:
+            rctx.delete("dist/konan/targets/" + t)
         rctx.rename("apple_dist/konan/targets/" + t, "dist/konan/targets/" + t)
         cache = "klib/cache/%s-gSTATIC-system" % t
         if rctx.path("apple_dist/" + cache).exists:

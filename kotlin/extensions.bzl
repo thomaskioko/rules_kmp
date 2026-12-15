@@ -15,7 +15,7 @@ def _kotlin_impl(module_ctx):
     kotlin_compiler_repository(
         name = "kotlin_compiler",
         urls = ["https://github.com/JetBrains/kotlin/releases/download/v{v}/kotlin-compiler-{v}.zip".format(v = KOTLIN_VERSION)],
-        sha256 = "7cc140e76daf416a0424a5557f99afd7ca89ebd463ea1101261e3e01c33e75cd",
+        sha256 = "eed3e0c994d7588d27f74e80c5623a97118006d78ed2c5bb756af97903815a27",
         version = KOTLIN_VERSION,
     )
     kotlin_native_repository(
@@ -25,7 +25,7 @@ def _kotlin_impl(module_ctx):
             "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-native-prebuilt/{v}/kotlin-native-prebuilt-{v}-macos-aarch64.tar.gz".format(v = KOTLIN_VERSION),
             "https://github.com/JetBrains/kotlin/releases/download/v{v}/kotlin-native-prebuilt-macos-aarch64-{v}.tar.gz".format(v = KOTLIN_VERSION),
         ],
-        dist_sha256 = "bf4edb526d91e17d0862102f69250525d788e79011f86c2c64362749adf260ae",
+        dist_sha256 = "70c5e9fd067b3f687ab9f176842b353972cbd675945cf2ed4a1f298c21112d19",
         dist_strip_prefix = "kotlin-native-prebuilt-macos-aarch64-{v}".format(v = KOTLIN_VERSION),
         # The compiler fetches these into ~/.konan on first use. They are listed in
         # konan/konan.properties of the distribution (llvm.macos_arm64.user, libffiDir.macos_arm64).
@@ -51,7 +51,7 @@ def _kotlin_impl(module_ctx):
             "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-native-prebuilt/{v}/kotlin-native-prebuilt-{v}-linux-x86_64.tar.gz".format(v = KOTLIN_VERSION),
             "https://github.com/JetBrains/kotlin/releases/download/v{v}/kotlin-native-prebuilt-linux-x86_64-{v}.tar.gz".format(v = KOTLIN_VERSION),
         ],
-        dist_sha256 = "4935d8c8da90a2d2a8ff51da7d2c264c0d6026e1d35a8f169e218d9209965678",
+        dist_sha256 = "1f45603592211f0bd5c23d31f9846625de4bc16a68c7c50011e2e1a82782c253",
         dist_strip_prefix = "kotlin-native-prebuilt-linux-x86_64-{v}".format(v = KOTLIN_VERSION),
         # konan/konan.properties: llvm.linux_x64.user, libffiDir.linux_x64.
         dependencies = {
@@ -68,7 +68,7 @@ def _kotlin_impl(module_ctx):
             "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-native-prebuilt/{v}/kotlin-native-prebuilt-{v}-macos-aarch64.tar.gz".format(v = KOTLIN_VERSION),
             "https://github.com/JetBrains/kotlin/releases/download/v{v}/kotlin-native-prebuilt-macos-aarch64-{v}.tar.gz".format(v = KOTLIN_VERSION),
         ],
-        apple_dist_sha256 = "bf4edb526d91e17d0862102f69250525d788e79011f86c2c64362749adf260ae",
+        apple_dist_sha256 = "70c5e9fd067b3f687ab9f176842b353972cbd675945cf2ed4a1f298c21112d19",
         apple_dist_strip_prefix = "kotlin-native-prebuilt-macos-aarch64-{v}".format(v = KOTLIN_VERSION),
         apple_toolchain_llvm = "llvm-21-x86_64-linux-essentials-116",
     )
@@ -98,7 +98,7 @@ def _kotlin_impl(module_ctx):
                 "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-native-prebuilt/{v}/kotlin-native-prebuilt-{v}-macos-aarch64.tar.gz".format(v = KOTLIN_VERSION),
                 "https://github.com/JetBrains/kotlin/releases/download/v{v}/kotlin-native-prebuilt-macos-aarch64-{v}.tar.gz".format(v = KOTLIN_VERSION),
             ],
-            apple_dist_sha256 = "bf4edb526d91e17d0862102f69250525d788e79011f86c2c64362749adf260ae",
+            apple_dist_sha256 = "70c5e9fd067b3f687ab9f176842b353972cbd675945cf2ed4a1f298c21112d19",
             apple_dist_strip_prefix = "kotlin-native-prebuilt-macos-aarch64-{v}".format(v = KOTLIN_VERSION),
             apple_toolchain_llvm = "llvm-21-aarch64-linux-essentials-1",
         )
@@ -114,8 +114,8 @@ def _kotlin_impl(module_ctx):
         name = "kotlin_native_apple_targets_patch",
         version = KOTLIN_VERSION,
         files = {
-            "native/utils/src/org/jetbrains/kotlin/konan/target/Apple.kt": "79c1fd6f37c9b83cb9dd643a1a30d262532cfebfd143e474f9d47cd62797ed62",
-            "native/utils/src/org/jetbrains/kotlin/konan/target/HostManager.kt": "acc6c767c189f8989ccf24d5623239e051bc670d01772a048958a42fd96192f2",
+            "native/utils/src/org/jetbrains/kotlin/konan/target/Apple.kt": "bb92a130baca891f43348625738e49891e752f36aacf805010e3308d4402693d",
+            "native/utils/src/org/jetbrains/kotlin/konan/target/HostManager.kt": "5c70bf62fa03b3cb1428acc6810e27cba082b6f1f792ed05105095499e88d6b7",
             "native/utils/src/org/jetbrains/kotlin/konan/target/Platform.kt": "d7be35a14d6b394637f182d62d6b9b375589875116c9d4411996acf4714a5559",
         },
         patches = [Label("//repositories/patches:kotlin_native_apple_targets_on_linux.patch")],
@@ -126,8 +126,8 @@ def _kotlin_impl(module_ctx):
         name = "kotlin_native_apple_targets_patch_linux_arm64",
         version = KOTLIN_VERSION,
         files = {
-            "native/utils/src/org/jetbrains/kotlin/konan/target/Apple.kt": "79c1fd6f37c9b83cb9dd643a1a30d262532cfebfd143e474f9d47cd62797ed62",
-            "native/utils/src/org/jetbrains/kotlin/konan/target/HostManager.kt": "acc6c767c189f8989ccf24d5623239e051bc670d01772a048958a42fd96192f2",
+            "native/utils/src/org/jetbrains/kotlin/konan/target/Apple.kt": "bb92a130baca891f43348625738e49891e752f36aacf805010e3308d4402693d",
+            "native/utils/src/org/jetbrains/kotlin/konan/target/HostManager.kt": "5c70bf62fa03b3cb1428acc6810e27cba082b6f1f792ed05105095499e88d6b7",
             "native/utils/src/org/jetbrains/kotlin/konan/target/Platform.kt": "d7be35a14d6b394637f182d62d6b9b375589875116c9d4411996acf4714a5559",
         },
         patches = [
@@ -143,7 +143,7 @@ def _kotlin_impl(module_ctx):
         version = KOTLIN_VERSION,
         files = {
             "kotlin-native/backend.native/compiler/ir/backend.native/src/org/jetbrains/kotlin/backend/konan/lower/CacheInfoBuilder.kt": "be38ad65ba00dac0eaca10dc417da84713d584e3f47aca3c32136491ad17704c",
-            "kotlin-native/backend.native/compiler/ir/backend.native/src/org/jetbrains/kotlin/backend/konan/serialization/CacheSerializationSupport.kt": "e5023c04cef92a6aaf5c23ec326631d74d6b265d0837e5ac826672f77d77da21",
+            "kotlin-native/backend.native/compiler/ir/backend.native/src/org/jetbrains/kotlin/backend/konan/serialization/CacheSerializationSupport.kt": "9a8b0e8e36f67b93156adab2e6bacc586761a0e141b3f69281193a0c89879fe9",
         },
         patches = [Label("//repositories/patches:kotlin_native_cache_class_fields_once.patch")],
     )
