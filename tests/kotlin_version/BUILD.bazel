@@ -1,4 +1,7 @@
+load(":release_test.bzl", "release_test_suite")
 load(":toolchain_version_test.bzl", "toolchain_version_test")
+
+release_test_suite(name = "release_test")
 
 toolchain_version_test(
     name = "jvm_toolchain_version_test",

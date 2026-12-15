@@ -31,8 +31,8 @@ where they build every module, but they have seen little use outside it. Expect 
 
 ## Kotlin version
 
-Each build uses exactly one Kotlin version. The root module sets it, with the checksums of the
-files it downloads, in a `kotlin.release` tag:
+Each build uses exactly one Kotlin version. The root module must set it, with the checksums of the
+files it downloads, in a `kotlin.release` tag; the build fails without one:
 
 ```starlark
 kotlin = use_extension("@rules_kmp//kotlin:extensions.bzl", "kotlin")
@@ -47,8 +47,8 @@ kotlin.release(
 
 `source_sha256` has the checksum of each Kotlin source file that rules_kmp patches, five files
 listed in `kotlin/extensions.bzl`; the extension fails and names the files that are missing or
-unknown. Only the root module may set the tag, and only once.
-Without it the build uses 2.5.0 (`KOTLIN_VERSION` in `kotlin/version.bzl`) and its checksums.
+unknown. Only the root module may set the tag, and only once. The tests of this repository use
+the tag in its own `MODULE.bazel`, a dev dependency, which sets 2.5.0.
 
 The LLVM, libffi and Linux arm64 values stay in rules_kmp. A Kotlin release that needs other ones,
 or other patches, needs a commit here.
@@ -61,13 +61,14 @@ or other patches, needs a commit here.
 
 ## Getting started
 
-rules_kmp is not on the Bazel Central Registry yet. Depend on a commit:
+rules_kmp is not on the Bazel Central Registry yet. Depend on a commit, and set the
+[Kotlin release](#kotlin-version) in the same `MODULE.bazel`:
 
 ```starlark
 bazel_dep(name = "rules_kmp")
 git_override(
     module_name = "rules_kmp",
-    remote = "https://github.com/voize-gmbh/rules_kmp.git",
+    remote = "https://github.com/thomaskioko/rules_kmp.git",
     commit = "<commit>",
 )
 ```

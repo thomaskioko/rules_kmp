@@ -1,4 +1,4 @@
-"""Checks that the Kotlin version of the root module's `kotlin.release` tag reaches the toolchains."""
+"""Checks that the version of @kotlin_compiler reaches the toolchains: their compiler_version is the version of that repository."""
 
 load("@bazel_skylib//lib:unittest.bzl", "analysistest", "asserts")
 load("//kotlin/private:toolchain.bzl", "KotlinToolchainInfo")
@@ -11,6 +11,6 @@ def _toolchain_version_test_impl(ctx):
 
 toolchain_version_test = analysistest.make(
     _toolchain_version_test_impl,
-    doc = "The compiler_version of the toolchain under test is `expected_version`.",
+    doc = "The compiler_version of the toolchain under test, which is the version of @kotlin_compiler, is `expected_version`.",
     attrs = {"expected_version": attr.string(mandatory = True)},
 )
