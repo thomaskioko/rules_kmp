@@ -14,11 +14,11 @@ def _release(version, source_sha256 = _SOURCE_SHA256):
         source_sha256 = source_sha256,
     )
 
-def _module(releases = [], is_root = True, name = "app"):
+def _module(releases = [], is_root = True, linux_arm64 = False, name = "app"):
     return struct(
         name = name,
         is_root = is_root,
-        tags = struct(release = releases, linux_arm64 = []),
+        tags = struct(release = releases, linux_arm64 = [struct()] if linux_arm64 else []),
     )
 
 def _root_tag_sets_the_release_impl(ctx):
@@ -79,6 +79,24 @@ def _missing_source_fails_impl(ctx):
 
 _missing_source_fails_test = unittest.make(_missing_source_fails_impl)
 
+def _linux_arm64_without_a_build_fails_impl(ctx):
+    env = unittest.begin(ctx)
+    selection = select_release([_module([_release("9.9.9")], linux_arm64 = True)])
+    asserts.equals(env, None, selection.release)
+    asserts.true(env, "none exists for Kotlin 9.9.9" in selection.error, selection.error)
+    return unittest.end(env)
+
+_linux_arm64_without_a_build_fails_test = unittest.make(_linux_arm64_without_a_build_fails_impl)
+
+def _linux_arm64_with_a_build_passes_impl(ctx):
+    env = unittest.begin(ctx)
+    selection = select_release([_module([_release("2.4.21")], linux_arm64 = True)])
+    asserts.equals(env, "2.4.21", selection.release.version)
+    asserts.equals(env, None, selection.error)
+    return unittest.end(env)
+
+_linux_arm64_with_a_build_passes_test = unittest.make(_linux_arm64_with_a_build_passes_impl)
+
 def release_test_suite(name):
     unittest.suite(
         name,
@@ -88,4 +106,6 @@ def release_test_suite(name):
         _two_root_tags_fail_test,
         _unknown_source_fails_test,
         _missing_source_fails_test,
+        _linux_arm64_without_a_build_fails_test,
+        _linux_arm64_with_a_build_passes_test,
     )

@@ -82,7 +82,8 @@ def _kotlin_impl(module_ctx):
     )
 
     # JetBrains publishes no Linux arm64 distribution. This one is built from the same release tag,
-    # with JetBrains' standard library; a Kotlin bump needs a new release of it.
+    # with JetBrains' standard library. The checksums below are those of its 2.4.21 build, the only
+    # one that exists; LINUX_ARM64_VERSIONS lists the versions that have one.
     if any([mod.tags.linux_arm64 for mod in module_ctx.modules]):
         arm64_release = "https://github.com/voize-gmbh/kotlin/releases/download/v{v}-linux-arm64/".format(v = version)
         kotlin_native_repository(
@@ -158,7 +159,8 @@ module must set it, once, and no other module may.
 the checksum of each Kotlin source file that rules_kmp patches, by its path in the Kotlin repository.
 The extension fails when `source_sha256` has a path that it does not patch, or lacks one that it does.
 
-LLVM, libffi and the Linux arm64 distribution stay in the extension. A Kotlin release that needs other
+LLVM, libffi and the Linux arm64 distribution stay in the extension; a Linux arm64 build exists for
+the versions in `LINUX_ARM64_VERSIONS` of `kotlin/private/release.bzl` only. A Kotlin release that needs other
 Kotlin/Native dependencies, or other patches for the sources above, needs a commit in rules_kmp.""",
             attrs = {
                 "version": attr.string(mandatory = True, doc = "The Kotlin version, for example 2.5.0."),
