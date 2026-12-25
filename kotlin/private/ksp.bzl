@@ -1,5 +1,6 @@
 """KSP2 (Kotlin Symbol Processing) as a source generator for the Kotlin rules."""
 
+load("@bazel_skylib//rules:common_settings.bzl", "BuildSettingInfo")
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
 load("//kotlin:providers.bzl", "KlibInfo")
 load("//maven:compile_versions.bzl", "maven_runtime_jars_aspect", "runtime_jars", "with_runtime_versions")
@@ -35,8 +36,42 @@ def _kmp_ksp_impl(ctx):
                     klib = root + f.path[len(root):].split("/", 1)[0]
                     if klib not in dist_klibs:
                         dist_klibs.append(klib)
+    classpath_mode = ctx.attr._klib_classpath[BuildSettingInfo].value
+    # A test's friends need internals, including those of dependencies. Preserve its complete
+    # old classpath rather than mixing duplicate full and header representations of a module.
+    use_headers = classpath_mode != "full" and mode in ("native", "common") and not ctx.attr.friends
+    libraries = _libraries(ctx, mode, use_headers)
+    _run_ksp(ctx, srcjar, resjar, jvm_tc, ksp_cp, processor_cp, libraries, dist_files, dist_klibs)
+
+    validations = []
+    if use_headers and classpath_mode == "verify":
+        full_srcjar = ctx.actions.declare_file(ctx.label.name + "-full.srcjar")
+        full_resjar = ctx.actions.declare_file(ctx.label.name + "-full-resources.jar")
+        _run_ksp(ctx, full_srcjar, full_resjar, jvm_tc, ksp_cp, processor_cp, _libraries(ctx, mode, False), dist_files, dist_klibs)
+        check = ctx.actions.declare_file(ctx.label.name + "-header-verification.ok")
+        # KspRunner writes deterministic, sorted ZIPs. Byte comparison includes resources as
+        # well as generated Kotlin/Java, and runs only in the explicit verification mode.
+        ctx.actions.run_shell(
+            mnemonic = "KotlinKspVerify",
+            progress_message = "Checking full and header KSP classpaths for %{label}",
+            inputs = [srcjar, full_srcjar, resjar, full_resjar],
+            outputs = [check],
+            arguments = [srcjar.path, full_srcjar.path, resjar.path, full_resjar.path, check.path],
+            command = 'cmp "$1" "$2" && cmp "$3" "$4" && touch "$5"',
+        )
+        validations.append(check)
+    return [
+        DefaultInfo(files = depset([srcjar])),
+        OutputGroupInfo(resources = depset([resjar]), _validation = depset(validations)),
+    ]
+
+def _dependency_klibs(dep, use_headers):
+    info = dep[KlibInfo]
+    return info.compile_klibs if use_headers else info.transitive_klibs
+
+def _libraries(ctx, mode, use_headers):
     if mode == "native":
-        libraries = depset(transitive = [d[KlibInfo].transitive_klibs for d in ctx.attr.deps + ctx.attr.friends])
+        libraries = depset(transitive = [_dependency_klibs(d, use_headers) for d in ctx.attr.deps + ctx.attr.friends])
     else:
         # The compilation's own classpath, as Gradle gives KSP (see kmp_jvm_library). A common
         # run reads the klibs of KlibInfo dependencies and the jars of the others.
@@ -46,10 +81,14 @@ def _kmp_ksp_impl(ctx):
         if not ctx.attr.maven_compile_versions:
             libraries = with_runtime_versions(libraries, runtime_jars(java_deps + ctx.attr.friends))
         if mode == "common":
-            libraries = depset(transitive = [libraries] + [d[KlibInfo].transitive_klibs for d in ctx.attr.deps if KlibInfo in d])
+            libraries = depset(transitive = [libraries] + [_dependency_klibs(d, use_headers) for d in ctx.attr.deps if KlibInfo in d])
         if ctx.file.android_jar:
             libraries = depset([ctx.file.android_jar], transitive = [libraries], order = "preorder")
 
+    return libraries
+
+def _run_ksp(ctx, srcjar, resjar, jvm_tc, ksp_cp, processor_cp, libraries, dist_files, dist_klibs):
+    mode = ctx.attr.mode
     # A common run sees all of its sources as common sources, like Gradle's metadata compilation.
     main_root = "common" if mode == "common" else "main"
     args = ctx.actions.args()
@@ -91,10 +130,6 @@ def _kmp_ksp_impl(ctx):
         inputs = depset(ctx.files.srcs + ctx.files.srcjars + ctx.files.common_srcs, transitive = [ksp_cp, processor_cp, libraries, dist_files]),
         outputs = [srcjar, resjar],
     )
-    return [
-        DefaultInfo(files = depset([srcjar])),
-        OutputGroupInfo(resources = depset([resjar])),
-    ]
 
 kmp_ksp = rule(
     implementation = _kmp_ksp_impl,
@@ -120,6 +155,7 @@ kmp_ksp = rule(
         "module_name": attr.string(mandatory = True),
         "language_version": attr.string(default = "2.3"),
         "_runner": attr.label(default = "//kotlin/ksp:runner", executable = True, cfg = "exec"),
+        "_klib_classpath": attr.label(default = "//config:ksp_klib_classpath", providers = [BuildSettingInfo]),
     },
     toolchains = [JVM_TOOLCHAIN_TYPE, config_common.toolchain_type(NATIVE_KLIB_TOOLCHAIN_TYPE, mandatory = False)],
 )
