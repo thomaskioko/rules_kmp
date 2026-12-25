@@ -449,8 +449,6 @@ def _kmp_klib_impl(ctx):
         args.add("-module-name", ctx.attr.module_name)
         # Like Gradle (the project name): Objective-C export prefixes clashing names with it.
         args.add("-Xshort-module-name=" + (ctx.attr.short_module_name or ctx.attr.module_name.rsplit(":", 1)[-1]))
-        # Like Gradle: the klib keeps the KDoc, which frameworks export into their headers.
-        args.add("-Xexport-kdoc")
         args.add("-Xoverride-konan-properties=airplaneMode=true")
         args.add("-Xheader-klib-path=" + header.path)
         for l in compile_libraries:

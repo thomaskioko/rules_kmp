@@ -383,8 +383,6 @@ def _kmp_native_framework_impl(ctx):
         out_dir = outputs[0].dirname
     extra = ["-Xbinary=bundleId=" + ctx.attr.bundle_id] if ctx.attr.bundle_id else []
 
-    # The KDoc of the framework's declarations in its header, as Gradle exports it by default.
-    extra.append("-Xexport-kdoc")
     if ctx.attr.static:
         extra.append("-Xstatic-framework")
     extra.append("-opt" if ctx.attr.release else "-g")
