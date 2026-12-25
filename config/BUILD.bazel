@@ -53,6 +53,19 @@ string_flag(
     ],
 )
 
+# KSP's native/common dependency classpath. Keep the established full KLIBs by default.
+# "header" uses ABI-only compile_klibs; "verify" also runs KSP on the full classpath
+# and fails validation if generated sources or resources differ.
+string_flag(
+    name = "ksp_klib_classpath",
+    build_setting_default = "full",
+    values = [
+        "full",
+        "header",
+        "verify",
+    ],
+)
+
 # The minimum iOS version Kotlin/Native binaries, their static caches and the Objective-C and Swift
 # code they link are built for.
 string_flag(
