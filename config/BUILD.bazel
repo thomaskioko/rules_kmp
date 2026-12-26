@@ -66,6 +66,13 @@ string_flag(
     ],
 )
 
+# The maximum heap of the JVM that links a Kotlin/Native binary, as the value of -Xmx. Lower it on a
+# machine with less memory than this: a heap that does not fit in memory makes the link swap.
+string_flag(
+    name = "native_link_heap",
+    build_setting_default = "10g",
+)
+
 # The minimum iOS version Kotlin/Native binaries, their static caches and the Objective-C and Swift
 # code they link are built for.
 string_flag(

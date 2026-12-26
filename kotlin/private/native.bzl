@@ -1,5 +1,6 @@
 """Kotlin/Native linking (test executables, frameworks) and cinterop."""
 
+load("@bazel_skylib//rules:common_settings.bzl", "BuildSettingInfo")
 load("@rules_java//java/common:java_common.bzl", "java_common")
 load("//apple:native_deps.bzl", "SWIFT_RUNTIME_ATTR", "apple_compile_info", "apple_link_info")
 load("//apple:transitions.bzl", "apple_target_transition")
@@ -191,9 +192,8 @@ def _native_link(ctx, infos):
     ] + [i.runtime_files for i in link_infos])
     return struct(linkopts = linkopts.to_list(), inputs = inputs.to_list(), runtime = runtime.to_list())
 
-# Linking a large app framework needs more heap than the compile workers have. Each link runs in
-# its own JVM, which also returns the memory when done.
-_LINK_HEAP = "10g"
+# Linking a large app framework needs more heap than the compile workers have (//config:native_link_heap).
+# Each link runs in its own JVM, which also returns the memory when done.
 
 def _link_resources(_os, _inputs_size):
     # Above half of Bazel's default memory budget on 32 GB machines: one link at a time.
@@ -201,7 +201,7 @@ def _link_resources(_os, _inputs_size):
 
 def _run_link(ctx, tc, target, args, inputs, outputs, mnemonic, message, caches):
     jvm = ctx.actions.args()
-    jvm.add("--jvm_flag=-Xmx" + _LINK_HEAP)
+    jvm.add("--jvm_flag=-Xmx" + ctx.attr._native_link_heap[BuildSettingInfo].value)
     ctx.actions.run(
         mnemonic = mnemonic,
         progress_message = message,
@@ -353,6 +353,7 @@ src/commonTest/resources/ are placed next to the binary, where NSBundle.mainBund
         "bundle_id_prefix": attr.string(default = "test.", doc = "The binary's bundle id is this prefix and the target name."),
         "_xcode_config": attr.label(default = _XCODE_CONFIG),
         "_native_caches": attr.label(default = "//config:native_caches"),
+        "_native_link_heap": attr.label(default = "//config:native_link_heap"),
         "_ios_minimum_os": IOS_MINIMUM_OS_ATTR,
         "_debug_transparent_stepping": DEBUG_TRANSPARENT_STEPPING_ATTR,
     },
@@ -435,6 +436,7 @@ compose-resources/.""",
         "kotlinc_opts": attr.string_list(),
         "_xcode_config": attr.label(default = _XCODE_CONFIG),
         "_native_caches": attr.label(default = "//config:native_caches"),
+        "_native_link_heap": attr.label(default = "//config:native_link_heap"),
         "_ios_minimum_os": IOS_MINIMUM_OS_ATTR,
         "_debug_transparent_stepping": DEBUG_TRANSPARENT_STEPPING_ATTR,
     },
