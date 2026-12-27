@@ -142,7 +142,7 @@ every executable that includes these bindings.""",
     toolchains = [NATIVE_TOOLCHAIN_TYPE],
 )
 
-def _link_args(ctx, tc, target, produce, out_path, include, libraries, linkopts, extra = []):
+def _link_args(ctx, tc, target, produce, out_path, include, libraries, linkopts, caches, extra = []):
     args = ctx.actions.args()
     args.set_param_file_format("multiline")
     args.use_param_file("@%s", use_always = True)
@@ -152,6 +152,7 @@ def _link_args(ctx, tc, target, produce, out_path, include, libraries, linkopts,
     args.add("--compiler_classpath", tc.native_compiler_jar)
     for p in native_sysprops(tc):
         args.add("--sysprop", p)
+    args.add_all(caches.dirs, before_each = "--cache_dir", expand_directories = False)
     args.add("--")
     args.add("-target", target)
     args.add("-produce", produce)
@@ -172,7 +173,7 @@ def _link_args(ctx, tc, target, produce, out_path, include, libraries, linkopts,
     # ld's debug map names the archives it linked; pods' come by absolute path, which includes the
     # sandbox, so every link would differ.
     args.add_all(["-oso_prefix", "."], before_each = "-linker-option")
-    args.add_all(extra)
+    args.add_all(extra + caches.compiler_args)
     return args
 
 def _native_link(ctx, infos):
@@ -191,9 +192,9 @@ def _native_link(ctx, infos):
     ] + [i.runtime_files for i in link_infos])
     return struct(linkopts = linkopts.to_list(), inputs = inputs.to_list(), runtime = runtime.to_list())
 
-# Linking a large app framework needs more heap than the compile workers have. Each link runs in
-# its own JVM, which also returns the memory when done.
-_LINK_HEAP = "10g"
+# Linking a large app framework needs more heap than the compile workers have, so links have a
+# worker of their own. The periodic collection returns heap memory when no link runs.
+_LINK_JVM_FLAGS = ["-Xmx10g", "-XX:+UseG1GC", "-XX:G1PeriodicGCInterval=15000"]
 
 def _link_resources(_os, _inputs_size):
     # Above half of Bazel's default memory budget on 32 GB machines: one link at a time.
@@ -201,18 +202,22 @@ def _link_resources(_os, _inputs_size):
 
 def _run_link(ctx, tc, target, args, inputs, outputs, mnemonic, message, caches):
     jvm = ctx.actions.args()
-    jvm.add("--jvm_flag=-Xmx" + _LINK_HEAP)
+    jvm.add_all(_LINK_JVM_FLAGS, format_each = "--jvm_flag=%s")
     ctx.actions.run(
         mnemonic = mnemonic,
         progress_message = message,
         executable = tc.builder,
-        arguments = [jvm] + caches.builder_args + [args],
+        arguments = [jvm, args],
         inputs = depset(inputs, transitive = [tc.native_target_files[target], tc.native_deps_files, caches.inputs]),
         tools = [tc.native_compiler_jar],
         outputs = outputs,
         # Apple's libtool and ld store timestamps in archives and debug maps otherwise.
         env = native_env(ctx, target) | {"ZERO_AR_DATE": "1"},
-        execution_requirements = {"requires-darwin": "1"},
+        execution_requirements = {
+            "requires-darwin": "1",
+            "supports-workers": "1",
+            "worker-key-mnemonic": "KotlinNativeLink",
+        },
         resource_set = _link_resources,
     )
 
@@ -302,7 +307,8 @@ def _kmp_native_test_impl(ctx):
         include,
         libraries,
         link.linkopts,
-        extra = ["-generate-test-runner", "-g", "-Xbinary=bundleId=" + ctx.attr.bundle_id_prefix + ctx.label.name.replace("-", "_")] + caches.compiler_args,
+        caches,
+        extra = ["-generate-test-runner", "-g", "-Xbinary=bundleId=" + ctx.attr.bundle_id_prefix + ctx.label.name.replace("-", "_")],
     )
     _run_link(ctx, tc, target, args, include + libraries + link.inputs, [out], "KotlinNativeLink", "Linking Kotlin/Native test %{label}", caches)
 
@@ -399,7 +405,7 @@ def _kmp_native_framework_impl(ctx):
         [d[NativeCacheInfo].dep_caches for d in ctx.attr.deps] + [d[NativeCacheInfo].caches for d in ctx.attr.exports],
         release = ctx.attr.release,
     )
-    args = _link_args(ctx, tc, target, "framework", out_dir + "/" + base, include, libraries, link.linkopts, extra + caches.compiler_args)
+    args = _link_args(ctx, tc, target, "framework", out_dir + "/" + base, include, libraries, link.linkopts, caches, extra)
     _run_link(ctx, tc, target, args, include + libraries + link.inputs, outputs, "KotlinNativeLink", "Linking Kotlin/Native framework %{label}", caches)
 
     resources = []

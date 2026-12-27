@@ -158,18 +158,16 @@ native_cache_aspect = aspect(
 )
 
 def link_caches(ctx, tc, target, infos, release):
-    """The caches a link uses: builder arguments, compiler arguments and inputs.
+    """The caches a link uses: their directories, compiler arguments and inputs.
 
     `infos` are depsets of cache directories (see NativeCacheInfo).
     """
     system = tc.native_system_caches.get(target)
     if release or not system or not ctx.attr._native_caches[BuildSettingInfo].value:
-        return struct(builder_args = [], compiler_args = [], inputs = depset())
+        return struct(dirs = depset(), compiler_args = [], inputs = depset())
     caches = depset(transitive = infos)
-    builder_args = ctx.actions.args()
-    builder_args.add_all(caches, before_each = "--cache_dir", expand_directories = False)
     return struct(
-        builder_args = [builder_args],
+        dirs = caches,
         compiler_args = ["-Xcache-directory=" + system.dir],
         inputs = depset(transitive = [caches, system.files]),
     )
