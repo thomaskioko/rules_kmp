@@ -131,31 +131,56 @@ def _run_ksp(ctx, srcjar, resjar, jvm_tc, ksp_cp, processor_cp, libraries, dist_
         outputs = [srcjar, resjar],
     )
 
-kmp_ksp = rule(
+_ATTRS = {
+    "srcs": attr.label_list(allow_files = [".kt", ".java"]),
+    "srcjars": attr.label_list(allow_files = [".srcjar", ".jar"], doc = "Generated sources of the compilation, read like `srcs`."),
+    "common_srcs": attr.label_list(allow_files = [".kt"], doc = "Sources of common (expect) source sets."),
+    "deps": attr.label_list(doc = "Dependencies (JavaInfo or KlibInfo) of the compilation.", aspects = [maven_runtime_jars_aspect]),
+    "friends": attr.label_list(doc = "The main module of a test compilation, whose whole classpath it sees.", aspects = [maven_runtime_jars_aspect]),
+    "maven_compile_versions": attr.bool(doc = "Resolve against the versions of maven.compile_version, as the compilation does (see kmp_jvm_library)."),
+    "android_jar": attr.label(allow_single_file = [".jar"], doc = "The android.jar of an Android compilation."),
+    "processors": attr.label_list(providers = [JavaInfo], cfg = "exec"),
+    "options": attr.string_dict(),
+    "mode": attr.string(
+        default = "jvm",
+        values = ["jvm", "native", "common"],
+        doc = "The platform KSP analyses the sources for: jvm, native (for `target`) or common, " +
+              "the metadata compilation of common sources that Gradle's kspCommonMainMetadata runs.",
+    ),
+    "target": attr.string(doc = "Kotlin/Native target in native mode. In common mode, the target whose distribution stdlib and platform libraries are read with klib dependencies."),
+    "no_sources": attr.bool(doc = "Fail when the processors generate Kotlin or Java, for runs whose generated code nothing compiles."),
+    "module_name": attr.string(mandatory = True),
+    "language_version": attr.string(default = "2.3"),
+    "_runner": attr.label(default = "//kotlin/ksp:runner", executable = True, cfg = "exec"),
+    "_klib_classpath": attr.label(default = "//config:ksp_klib_classpath", providers = [BuildSettingInfo]),
+}
+
+_DOC = "Runs KSP processors over Kotlin sources and outputs the generated sources as a srcjar."
+
+_kmp_ksp_jvm = rule(
     implementation = _kmp_ksp_impl,
-    doc = "Runs KSP processors over Kotlin sources and outputs the generated sources as a srcjar.",
-    attrs = {
-        "srcs": attr.label_list(allow_files = [".kt", ".java"]),
-        "srcjars": attr.label_list(allow_files = [".srcjar", ".jar"], doc = "Generated sources of the compilation, read like `srcs`."),
-        "common_srcs": attr.label_list(allow_files = [".kt"], doc = "Sources of common (expect) source sets."),
-        "deps": attr.label_list(doc = "Dependencies (JavaInfo or KlibInfo) of the compilation.", aspects = [maven_runtime_jars_aspect]),
-        "friends": attr.label_list(doc = "The main module of a test compilation, whose whole classpath it sees.", aspects = [maven_runtime_jars_aspect]),
-        "maven_compile_versions": attr.bool(doc = "Resolve against the versions of maven.compile_version, as the compilation does (see kmp_jvm_library)."),
-        "android_jar": attr.label(allow_single_file = [".jar"], doc = "The android.jar of an Android compilation."),
-        "processors": attr.label_list(providers = [JavaInfo], cfg = "exec"),
-        "options": attr.string_dict(),
-        "mode": attr.string(
-            default = "jvm",
-            values = ["jvm", "native", "common"],
-            doc = "The platform KSP analyses the sources for: jvm, native (for `target`) or common, " +
-                  "the metadata compilation of common sources that Gradle's kspCommonMainMetadata runs.",
-        ),
-        "target": attr.string(doc = "Kotlin/Native target in native mode. In common mode, the target whose distribution stdlib and platform libraries are read with klib dependencies."),
-        "no_sources": attr.bool(doc = "Fail when the processors generate Kotlin or Java, for runs whose generated code nothing compiles."),
-        "module_name": attr.string(mandatory = True),
-        "language_version": attr.string(default = "2.3"),
-        "_runner": attr.label(default = "//kotlin/ksp:runner", executable = True, cfg = "exec"),
-        "_klib_classpath": attr.label(default = "//config:ksp_klib_classpath", providers = [BuildSettingInfo]),
-    },
-    toolchains = [JVM_TOOLCHAIN_TYPE, config_common.toolchain_type(NATIVE_KLIB_TOOLCHAIN_TYPE, mandatory = False)],
+    doc = _DOC,
+    attrs = _ATTRS,
+    toolchains = [JVM_TOOLCHAIN_TYPE],
 )
+
+_kmp_ksp_native = rule(
+    implementation = _kmp_ksp_impl,
+    doc = _DOC,
+    attrs = _ATTRS,
+    toolchains = [JVM_TOOLCHAIN_TYPE, NATIVE_KLIB_TOOLCHAIN_TYPE],
+)
+
+def kmp_ksp(name, target = "", **kwargs):
+    """Runs KSP processors over Kotlin sources and outputs the generated sources as a srcjar.
+
+    Resolving the Kotlin/Native toolchain downloads its distribution, so only a run with a target
+    uses the rule that needs it.
+
+    Args:
+      name: The name of the target.
+      target: Kotlin/Native target, see the attribute of the rule.
+      **kwargs: The other attributes of the rule.
+    """
+    rule = _kmp_ksp_native if target else _kmp_ksp_jvm
+    rule(name = name, target = target, **kwargs)
